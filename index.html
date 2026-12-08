@@ -90,6 +90,28 @@ table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums} td,
 .trail{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:1rem}.trail span{background:#e5ecdf;padding:.25rem .45rem;font-size:.85rem}
 @media(max-width:42rem){.bench{grid-template-columns:1fr}.inputs{border-right:0;border-bottom:1px solid var(--line)}.lab-links{gap:0}.lab-links a{padding:.38rem .48rem}.observations{overflow-x:auto}td,th{font-size:.85rem}.metrics{gap:.7rem}}
 
+    .lab-links {gap:.2rem;justify-content:space-between}
+    .lab-links a {padding:.48rem .62rem}
+    .mobile-labs {display:none}
+    .method {padding:1rem 0;border-top:1px solid var(--line)}
+    .lab,.notes,#distance-lab {scroll-margin-top:1rem}
+    .bench .inputs select {max-width:100%}
+    .route-figure {margin:0 0 1.3rem}
+    .route-row {display:grid;grid-template-columns:minmax(8.4rem,1fr) minmax(3.2rem,2fr) minmax(5rem,1fr);align-items:center;gap:.8rem;margin:.8rem 0}
+    .route-row b {text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+    .route-row small {display:block;color:var(--muted);font-size:.84rem}
+    .route {position:relative;height:3px;background:var(--teal);display:block}
+    .route.near {width:55%;background:var(--copper)}
+    .route i {position:absolute;height:17px;width:5px;top:-7px;background:#76543d}
+    .route i:first-child {left:36%}.route i:last-child {left:72%}
+    .route::after {content:"";position:absolute;right:0;top:-3px;width:9px;height:9px;border-radius:50%;background:inherit}
+    .route-figure figcaption {font-weight:650;border-bottom:1px solid var(--line);padding-bottom:.55rem}
+    .inputs label+select {margin-bottom:1rem}
+    @media(max-width:48rem){
+      .lab-links{display:none}.mobile-labs{display:flex;align-items:center;gap:1rem;padding:.65rem 0}
+      .mobile-labs select{flex:1;max-width:20rem;width:auto}
+      .route-row{grid-template-columns:minmax(6.8rem,1fr) minmax(1rem,.8fr) auto;gap:.4rem}
+    }
   </style>
 </head>
 <body>
@@ -99,7 +121,10 @@ table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums} td,
     <p class="intro">Explore how a Wi-Fi signal travels, how devices share airtime, and what reaches an application.</p>
     </div>
   </header>
-  <nav class="lab-nav" aria-label="Experiments"><div class="wrap lab-links"><a href="#distance-lab">Distance</a><a href="#indoor">Indoor loss</a><a href="#modulation">Modulation</a><a href="#roaming">Roaming</a><a href="#access">Channel access</a><a href="#metrics">Packet delivery</a><a href="#mqtt">MQTT delivery</a></div></nav>
+  <nav class="lab-nav" aria-label="Experiments">
+    <div class="wrap lab-links"><a href="#placement">AP placement</a><a href="#distance-lab">Distance</a><a href="#indoor">Indoor loss</a><a href="#modulation">Modulation</a><a href="#roaming">Roaming</a><a href="#access">Channel access</a><a href="#metrics">Packet delivery</a><a href="#mqtt">MQTT delivery</a></div>
+    <div class="wrap mobile-labs"><label for="lab-menu">Experiment</label><select id="lab-menu"></select></div>
+  </nav>
 
   <main class="wrap"><div id="distance-lab" hidden>
     <section class="experiment" aria-labelledby="experiment-title">
@@ -156,6 +181,28 @@ table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums} td,
 <section class="lab" id="metrics" hidden aria-labelledby="metrics-title"><p class="course">Homework 9 · Wireless performance metrics</p><h2 id="metrics-title">What reaches the application?</h2><p class="brief">Inspect five example packets over a one-second observation window. Each received packet carries 1,000 unique payload bytes.</p><div class="bench"><div class="inputs"><label>Packet trace<select id="trace"><option value="0">All delivered</option><option value="1" selected>One missing</option><option value="2">Delayed delivery</option></select></label></div><div class="observations"><table class="trace"><caption>Packet times (ms)</caption><thead><tr><th>Packet</th><th>Sent</th><th>Received</th></tr></thead><tbody id="packetRows"></tbody></table><div class="metrics" id="metricsRead"></div></div></div><div class="method"><h3>Model notes</h3><p>Synthetic traces use synchronized clocks and no retries. Loss is the fraction missing by the end of the window. Mean delay includes only received packets. Goodput counts delivered payload bits per second.</p><a href="https://www.rfc-editor.org/rfc/rfc7928.html">Packet loss and goodput · RFC 7928 §§2.4–2.5</a></div></section>
 <section class="lab" id="mqtt" hidden aria-labelledby="mqtt-title"><p class="course">Homework 8 · Publish/subscribe messaging</p><h2 id="mqtt-title">Who receives a sensor update?</h2><p class="brief">Choose a published topic and compare it with the three subscriptions at a local model of an MQTT broker.</p><div class="bench"><div class="inputs"><label>Sensor topic<select id="topic"><option value="lab/east/temp" selected>lab/east/temp</option><option value="lab/west/temp">lab/west/temp</option><option value="lab/east/humidity">lab/east/humidity</option></select></label><button type="button" id="publish">Publish sample</button></div><div class="observations"><table><caption>Broker delivery for the last sample</caption><thead><tr><th>Subscriber</th><th>Topic filter</th><th>Delivery</th></tr></thead><tbody id="mqttRows"></tbody></table><p class="insight" id="mqttSummary"></p></div></div><div class="method"><h3>Model notes</h3><p>The broker matches each topic level. A plus sign matches one level. Subscribers are connected at QoS 0 with reliable delivery assumed in this example. Messages stay in this browser.</p><a href="https://docs.oasis-open.org/mqtt/mqtt/v3.1.1/os/mqtt-v3.1.1-os.html">MQTT 3.1.1 · OASIS §4.7</a></div></section>
 
+    <section class="lab" id="placement" hidden aria-labelledby="placement-title">
+      <p class="course">Access point placement</p>
+      <h2 id="placement-title">Closer, or a clearer path?</h2>
+      <p class="brief">One access point sits 12 m from the laptop behind two partitions. Another sits 22 m away with a clear path. Adjust the wall loss to see which location delivers more power.</p>
+      <div class="bench">
+        <div class="inputs">
+          <label for="placement-band">Wi-Fi band</label>
+          <select id="placement-band"><option value="2.4">2.4 GHz</option><option value="5">5 GHz</option></select>
+          <label for="placement-loss">Loss per partition <span id="placement-lossval" class="setting">6 dB</span></label>
+          <input id="placement-loss" type="range" min="0" max="12" step="0.1" value="6" data-unit="dB">
+          <div class="ends" aria-hidden="true"><span>0 dB</span><span>12 dB</span></div>
+        </div>
+        <div class="observations" aria-live="polite">
+          <figure class="route-figure"><figcaption>Power at the laptop</figcaption>
+            <div class="route-row"><span>Near AP<small>12 m · two partitions</small></span><span class="route near" aria-hidden="true"><i></i><i></i></span><b id="near-power"></b></div>
+            <div class="route-row"><span>Far AP<small>22 m · clear path</small></span><span class="route" aria-hidden="true"></span><b id="far-power"></b></div>
+          </figure>
+          <p class="insight" id="placement-result"></p>
+        </div>
+      </div>
+      <div class="method"><h3>Model notes</h3><p>Each AP transmits at 20 dBm with 0 dBi antenna gains. The near path includes two identical, adjustable losses. Try 0 dB to isolate distance, then increase the loss until the result flips.</p><a href="https://www.itu.int/rec/R-REC-P.525-5-202411-I/en">Free-space attenuation · ITU-R P.525</a> · <a href="https://www.itu.int/rec/R-REC-P.1238/en">Indoor propagation · ITU-R P.1238</a></div>
+    </section>
   </main>
   <script>
     const distance = document.querySelector("#distance");
@@ -364,9 +411,23 @@ table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums} td,
       }).join("");
       el("mqttSummary").textContent = topic + " reached " + count + (count===1?" subscriber.":" subscribers.");
     }
+    function placement() {
+      const ghz = Number(el("placement-band").value);
+      const near = receivedPower(12, ghz) - 2 * el("placement-loss").valueAsNumber;
+      const far = receivedPower(22, ghz);
+      el("near-power").textContent = powerLabel(near);
+      el("far-power").textContent = powerLabel(far);
+      const gap = Math.abs(near - far);
+      el("placement-result").textContent = gap < 0.05 ? "The two locations are within 0.05 dB." :
+        "The " + (near > far ? "near" : "far") + " AP delivers " + gap.toFixed(1) + " dB more power.";
+    }
+    const links = Array.from(document.querySelectorAll(".lab-links a"));
+    const labMenu = el("lab-menu");
+    for (const link of links) labMenu.add(new Option(link.textContent, link.hash));
+    labMenu.addEventListener("change", () => { location.hash = labMenu.value; });
     function openLab() {
-      const links = Array.from(document.querySelectorAll(".lab-links a"));
-      const active = links.find(a=>a.hash===location.hash) || links.find(a=>a.hash==="#indoor");
+      const active = links.find(a=>a.hash===location.hash) || links[0];
+      labMenu.value = active.hash;
       for(const link of links) {
         const selected = link === active;
         el(link.hash.slice(1)).hidden = !selected;
@@ -375,9 +436,10 @@ table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums} td,
       }
       if(active.hash==="#distance-lab") update();
     }
+    const sliderUpdates = { walk: roaming, wallDistance: indoor, walls: indoor, loss: indoor, "placement-loss": placement };
     document.querySelectorAll(".inputs input[type=range]").forEach(control=>{
       syncSlider(control);
-      control.addEventListener("input",()=>{syncSlider(control); if(control.id==="walk") roaming(); else indoor();});
+      control.addEventListener("input",()=>{syncSlider(control); sliderUpdates[control.id]();});
     });
     el("constel").addEventListener("change",modulation);
     el("margin").addEventListener("change",roaming);
@@ -387,7 +449,8 @@ table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums} td,
     el("round").addEventListener("change",resetRound);el("rewind").addEventListener("click",resetRound);
     el("trace").addEventListener("change",metrics);el("publish").addEventListener("click",publishSample);
     window.addEventListener("hashchange",openLab);
-    indoor();modulation();roaming();contention();metrics();publishSample();openLab();
+    el("placement-band").addEventListener("change", placement);
+    indoor();modulation();roaming();contention();metrics();publishSample();placement();openLab();
 
   </script>
 </body>
