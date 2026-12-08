@@ -65,16 +65,43 @@
       .panel, .compare-grid { grid-template-columns: 1fr; gap: 1rem; }
       .reading { border-left: 0; border-top: 1px solid var(--line); padding: 1rem 0 0; }
     }
+  .lab-nav {background:#e5eadf;border-bottom:1px solid var(--line)}
+.lab-links {display:flex; flex-wrap:wrap;gap:.15rem .35rem;padding-block:.5rem}
+.lab-links a {font-size:.9rem;text-decoration:none;color:#23483c;padding:.4rem .7rem;border-radius:3px;font-weight:600}
+.lab-links a:hover,.lab-links a:focus-visible{background:#cbdace}.lab-links a[aria-current="page"]{background:#215447;color:white}
+.lab[hidden],#distance-lab[hidden]{display:none}
+.course {font-size:.86rem;font-weight:650;color:#576a58;margin:0 0 .35rem}
+.lab>h2{font:500 clamp(1.8rem,4vw,2.7rem)/1.15 Cambria,Georgia,serif;letter-spacing:-.025em}
+.brief{max-width:76ch;color:var(--muted);margin:.65rem 0 1.35rem}
+.bench{display:grid;grid-template-columns:minmax(12rem,.85fr) minmax(0,1.6fr);border:1px solid var(--line);border-radius:5px;overflow:hidden;background:#fffef8}
+.inputs,.observations{padding:clamp(1rem,3vw,1.65rem)}
+.inputs{background:#e6ede1;border-right:1px solid var(--line)}
+.inputs label{display:block;margin-bottom:.2rem}.inputs select{display:block;margin:.4rem 0 1rem;width:100%}
+.inputs input{margin-bottom:.9rem}.setting{float:right;color:var(--teal);font-variant-numeric:tabular-nums}
+.inputs button{display:block;background:var(--forest);color:white;border:0;border-radius:3px;padding:.6rem .8rem;font-weight:600;font-family:inherit;font-size:.93rem;cursor:pointer;margin:.65rem 0}
+.inputs button:disabled{background:#d0d7cf;color:#4c5953;cursor:default}
+button:focus-visible{outline:3px solid #a65922;outline-offset:2px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums} td,th{padding:.5rem .3rem;border-bottom:1px solid #d1dbd0;text-align:left;font-size:.95rem} th{color:#405b4e} caption{text-align:left;font-weight:650;margin-bottom:.5rem}
+.insight{padding:.7rem .8rem;margin:1.05rem 0 0;background:#f2eee0;border-left:3px solid #b57547}
+.method{max-width:85ch;margin-top:1.2rem}.method h3{margin:0;font-size:1rem}.method p{color:var(--muted);margin:.25rem 0}.method a{font-size:.9rem}
+.pair,.metrics,.iq-layout{display:flex;gap:1.2rem;align-items:center}.pair>div,.metrics>div,.iq-stats{flex:1}.pair strong,.metrics strong,.iq-stats strong{display:block;color:var(--teal);font:600 1.65rem/1.2 Cambria,Georgia,serif}.metrics{margin-top:.8rem;flex-wrap:wrap}.pair span,.metrics span,.iq-stats span{font-size:.9rem}.iq-stats strong:not(:first-child){margin-top:1rem}
+#iq{width:min(58%,16rem);height:auto;background:#eff3eb;border:1px solid var(--line)}
+.corridor{display:flex;justify-content:space-between;position:relative;padding:0 0 1rem;margin:.45rem 0 1.25rem;border-bottom:3px solid #9fb7a6}.corridor i{position:absolute;bottom:-7px;width:13px;height:13px;transform:translateX(-50%);border-radius:50%;background:#a45326}
+.trail{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:1rem}.trail span{background:#e5ecdf;padding:.25rem .45rem;font-size:.85rem}
+@media(max-width:42rem){.bench{grid-template-columns:1fr}.inputs{border-right:0;border-bottom:1px solid var(--line)}.lab-links{gap:0}.lab-links a{padding:.38rem .48rem}.observations{overflow-x:auto}td,th{font-size:.85rem}.metrics{gap:.7rem}}
+
   </style>
 </head>
 <body>
   <header><div class="wrap mast"><span class="subject">Wireless Networking</span><span>Shane Ruggirello</span></div>
     <div class="wrap hero">
     <h1>Wi-Fi signal explorer</h1>
-    <p class="intro">Move the laptop to compare the signal it receives on two Wi-Fi bands.</p>
+    <p class="intro">Explore how a Wi-Fi signal travels, how devices share airtime, and what reaches an application.</p>
     </div>
   </header>
-  <main class="wrap">
+  <nav class="lab-nav" aria-label="Experiments"><div class="wrap lab-links"><a href="#distance-lab">Distance</a><a href="#indoor">Indoor loss</a><a href="#modulation">Modulation</a><a href="#roaming">Roaming</a><a href="#access">Channel access</a><a href="#metrics">Packet delivery</a><a href="#mqtt">MQTT delivery</a></div></nav>
+
+  <main class="wrap"><div id="distance-lab" hidden>
     <section class="experiment" aria-labelledby="experiment-title">
       <div class="scene">
         <div class="scene-head"><h2 id="experiment-title">Router to laptop</h2><span class="frequency">Open space</span></div>
@@ -121,6 +148,14 @@
       </ul>
       <p class="source">Model reference · <a href="https://www.itu.int/rec/R-REC-P.525-5-202411-I/en">ITU-R P.525, free-space attenuation</a></p>
     </section>
+  </div>
+<section class="lab" id="indoor" hidden aria-labelledby="indoor-title"><p class="course">Week 2 extension · Lecture 3 §3.1.4</p><h2 id="indoor-title">What does a wall cost?</h2><p class="brief">Hold the distance fixed and add a partition. Compare each band with its own open-space estimate.</p><div class="bench"><div class="inputs"><label for="wallDistance">Router distance <span class="setting" id="wallDistanceval">10 m</span></label><input id="wallDistance" type="range" min="1" max="30" value="10" data-unit="m"><label for="walls">Partitions <span class="setting" id="wallsval">1 </span></label><input id="walls" type="range" min="0" max="3" value="1" data-unit=""><label for="loss">Assumed loss per partition <span class="setting" id="lossval">6 dB</span></label><input id="loss" type="range" min="1" max="12" value="6" data-unit="dB"></div><div class="observations"><table><caption>Estimated received power</caption><thead><tr><th>Band</th><th>Open path</th><th>With partitions</th></tr></thead><tbody id="wallRows"></tbody></table><p class="insight" id="wallSummary"></p></div></div><div class="method"><h3>Model notes</h3><p>Free-space loss plus a fixed loss per partition on both bands. The 6 dB default is an illustrative input. Actual loss varies with material, angle and frequency.</p><a href="https://www.itu.int/rec/R-REC-P.1238/en">ITU-R P.1238 · indoor propagation</a></div></section>
+<section class="lab" id="modulation" hidden aria-labelledby="modulation-title"><p class="course">Lecture 3 §3.1.5 · Modulation and data rates</p><h2 id="modulation-title">How many bits fit in a symbol?</h2><p class="brief">Change the modulation and compare the number and spacing of the possible signals.</p><div class="bench"><div class="inputs"><label>Modulation<select id="constel"><option value="QPSK" selected>QPSK</option><option value="16-QAM">16-QAM</option><option value="64-QAM">64-QAM</option></select></label></div><div class="observations"><div class="iq-layout"><canvas id="iq" width="360" height="300" role="img" aria-label="In-phase and quadrature constellation diagram"></canvas><div class="iq-stats"><strong id="bitCount"></strong><span>coded bits per subcarrier symbol</span><strong id="pointCount"></strong><span>possible signal points</span></div></div></div></div><div class="method"><h3>Model notes</h3><p>Points use the same average symbol energy. Denser constellations leave smaller gaps between neighboring signals. Coding rate and overhead also affect throughput.</p><a href="https://www.mathworks.com/help/wlan/ref/wlanconstellationmap.html">WLAN constellation mapping · MathWorks</a></div></section>
+<section class="lab" id="roaming" hidden aria-labelledby="roaming-title"><p class="course">Lecture 3 §3.2.4 · Roaming and handover</p><h2 id="roaming-title">When does the client switch access points?</h2><p class="brief">Move the client down a 30 m corridor. The connected access point stays selected until its neighbor leads by the chosen margin.</p><div class="bench"><div class="inputs"><label for="walk">Distance from AP A <span class="setting" id="walkval">18 m</span></label><input id="walk" type="range" min="1" max="29" value="18" data-unit="m"><label>Switch margin<select id="margin"><option value="0">0 dB</option><option value="3">3 dB</option><option value="6" selected>6 dB</option><option value="9">9 dB</option></select></label><button type="button" id="restart">Restart at AP A</button></div><div class="observations"><div class="corridor"><span>AP A</span><i id="walker" aria-hidden="true"></i><span>AP B</span></div><div class="pair" id="roamRead"></div><p class="insight" id="roamText"></p></div></div><div class="method"><h3>Model notes</h3><p>Equal 2.4 GHz access points. This teaching rule uses only the power difference and remembers the current association. Real clients can also consider minimum signal strength, traffic state and scan results.</p><a href="https://support.apple.com/guide/deployment/dep98f116c0f/web">Wi-Fi roaming · Apple Platform Deployment</a></div></section>
+<section class="lab" id="access" hidden aria-labelledby="access-title"><p class="course">Lecture 3 §§3.3.1–3.3.3 · CSMA/CA and DCF</p><h2 id="access-title">Which station transmits first?</h2><p class="brief">Follow two stations from the end of an idle DIFS interval to their first transmission attempt.</p><div class="bench"><div class="inputs"><label>Contention round<select id="round"><option value="A starts at 2, B at 5" selected>A starts at 2, B at 5</option><option value="A starts at 5, B at 2">A starts at 5, B at 2</option><option value="Both start at 3">Both start at 3</option></select></label><button type="button" id="step">Advance one idle slot</button><button type="button" id="rewind">Reset round</button></div><div class="observations"><div class="pair" id="counterRead"></div><p class="insight" id="slotText"></p><div id="slotTrail" class="trail" aria-label="Elapsed idle slots"></div></div></div><div class="method"><h3>Model notes</h3><p>Example backoff draws for a shared channel. Counters decrease during idle slots. A station freezes its remaining count when the channel becomes busy. Each round ends at the first attempt.</p><a href="https://www.cisco.com/c/dam/en/us/td/docs/wireless/controller/technotes/8-5/cisco-enterprise-mobility-design-guide-8-5.pdf#page=266">DCF backoff · Cisco Enterprise Mobility Design Guide</a></div></section>
+<section class="lab" id="metrics" hidden aria-labelledby="metrics-title"><p class="course">Homework 9 · Wireless performance metrics</p><h2 id="metrics-title">What reaches the application?</h2><p class="brief">Inspect five example packets over a one-second observation window. Each received packet carries 1,000 unique payload bytes.</p><div class="bench"><div class="inputs"><label>Packet trace<select id="trace"><option value="0">All delivered</option><option value="1" selected>One missing</option><option value="2">Delayed delivery</option></select></label></div><div class="observations"><table class="trace"><caption>Packet times (ms)</caption><thead><tr><th>Packet</th><th>Sent</th><th>Received</th></tr></thead><tbody id="packetRows"></tbody></table><div class="metrics" id="metricsRead"></div></div></div><div class="method"><h3>Model notes</h3><p>Synthetic traces use synchronized clocks and no retries. Loss is the fraction missing by the end of the window. Mean delay includes only received packets. Goodput counts delivered payload bits per second.</p><a href="https://www.rfc-editor.org/rfc/rfc7928.html">Packet loss and goodput · RFC 7928 §§2.4–2.5</a></div></section>
+<section class="lab" id="mqtt" hidden aria-labelledby="mqtt-title"><p class="course">Homework 8 · Publish/subscribe messaging</p><h2 id="mqtt-title">Who receives a sensor update?</h2><p class="brief">Choose a published topic and compare it with the three subscriptions at a local model of an MQTT broker.</p><div class="bench"><div class="inputs"><label>Sensor topic<select id="topic"><option value="lab/east/temp" selected>lab/east/temp</option><option value="lab/west/temp">lab/west/temp</option><option value="lab/east/humidity">lab/east/humidity</option></select></label><button type="button" id="publish">Publish sample</button></div><div class="observations"><table><caption>Broker delivery for the last sample</caption><thead><tr><th>Subscriber</th><th>Topic filter</th><th>Delivery</th></tr></thead><tbody id="mqttRows"></tbody></table><p class="insight" id="mqttSummary"></p></div></div><div class="method"><h3>Model notes</h3><p>The broker matches each topic level. A plus sign matches one level. Subscribers are connected at QoS 0 with reliable delivery assumed in this example. Messages stay in this browser.</p><a href="https://docs.oasis-open.org/mqtt/mqtt/v3.1.1/os/mqtt-v3.1.1-os.html">MQTT 3.1.1 · OASIS §4.7</a></div></section>
+
   </main>
   <script>
     const distance = document.querySelector("#distance");
@@ -245,6 +280,115 @@
     baseline.addEventListener("change", update);
     window.addEventListener("resize", update);
     update();
+      const el = id => document.getElementById(id);
+    const powerLabel = p => p.toFixed(1).replace("-", "−") + " dBm";
+    const stat = (value, label) => "<div><strong>" + value + "</strong><span>" + label + "</span></div>";
+    function syncSlider(control) {
+      const value = control.value + (control.dataset.unit ? " " + control.dataset.unit : "");
+      el(control.id + "val").textContent = value;
+      control.setAttribute("aria-valuetext", value);
+    }
+    function indoor() {
+      const meters = el("wallDistance").valueAsNumber;
+      const loss = el("walls").valueAsNumber * el("loss").valueAsNumber;
+      el("wallRows").innerHTML = bands.map(({ghz}) => {
+        const open = receivedPower(meters, ghz);
+        return "<tr><th>" + ghz + " GHz</th><td>" + powerLabel(open) + "</td><td>" + powerLabel(open - loss) + "</td></tr>";
+      }).join("");
+      el("wallSummary").textContent = loss ? "The partitions reduce received power by " + loss + " dB on each band." : "With a clear path, the estimates match the open-space readings.";
+    }
+    function modulation() {
+      const m = {"QPSK":4,"16-QAM":16,"64-QAM":64}[el("constel").value];
+      const n = Math.sqrt(m);
+      const canvas = el("iq"), ctx = canvas.getContext("2d");
+      ctx.clearRect(0,0,360,300);
+      ctx.strokeStyle = "#a8bbaa";
+      ctx.beginPath(); ctx.moveTo(20,150); ctx.lineTo(340,150); ctx.moveTo(180,15); ctx.lineTo(180,282); ctx.stroke();
+      ctx.font = "17px Segoe UI, sans-serif";ctx.fillStyle = "#40594b";
+      ctx.fillText("I",340,146);ctx.fillText("Q",188,22);
+      // Normalize the square constellation to unit average symbol energy.
+      const unit = 117 / Math.sqrt(2 * (m - 1) / 3);
+      ctx.fillStyle = "#146555";
+      for(let row=0;row<n;row++) for(let col=0;col<n;col++) {
+        ctx.beginPath();ctx.arc(180+(2*col+1-n)*unit,150-(2*row+1-n)*unit,5,0,2*Math.PI);ctx.fill();
+      }
+      el("bitCount").textContent = Math.log2(m); el("pointCount").textContent = m;
+      canvas.setAttribute("aria-label", m + " possible signal points on in-phase and quadrature axes");
+    }
+    let connected = "A";
+    function roaming() {
+      const pos = el("walk").valueAsNumber, margin = Number(el("margin").value);
+      const a = receivedPower(pos,2.4), b = receivedPower(30-pos,2.4);
+      const gain = connected === "A" ? b-a : a-b;
+      const switched = gain > 0 && gain >= margin;
+      if(switched) connected = connected === "A" ? "B" : "A";
+      el("walker").style.left = (100 * pos / 30) + "%";
+      el("roamRead").innerHTML = stat(powerLabel(a),"AP A") + stat(powerLabel(b),"AP B");
+      const gap = Math.abs(a-b).toFixed(1);
+      el("roamText").textContent = (switched ? "Switched to AP " : "Connected to AP ") + connected + ". " +
+        (a === b ? "Both signals are equal." : "AP " + (a>b?"A":"B") + " leads by " + gap + " dB.");
+    }
+    let slots = 0;
+    function contention() {
+      const [a,b] = [[2,5],[5,2],[3,3]][el("round").selectedIndex];
+      const first = Math.min(a,b), done = slots >= first;
+      el("step").disabled = done;
+      el("counterRead").innerHTML = stat(a-slots,"Station A · slots left") + stat(b-slots,"Station B · slots left");
+      let outcome = "Both stations listen. Advance one idle slot to decrement both counters.";
+      if(done) outcome = a === b ? "Both stations transmit together. The frames collide in this example, so a retry needs another backoff." :
+        "Station " + (a<b?"A":"B") + " transmits. Station " + (a<b?"B":"A") + " freezes with " + Math.abs(a-b) + " slots remaining.";
+      el("slotText").textContent = outcome;
+      el("slotTrail").innerHTML = "<span>After DIFS</span>" + Array.from({length:slots},(_,i)=>"<span>Idle slot " + (i+1) + "</span>").join("");
+    }
+    function metrics() {
+      const traces = [[20,125,225,330,425],[20,130,null,340,425],[120,240,365,490,620]];
+      const trace = traces[el("trace").selectedIndex];
+      const delays = [];
+      el("packetRows").innerHTML = trace.map((arrival,i)=>{
+        const sent = i*100;
+        if(arrival !== null) delays.push(arrival-sent);
+        return "<tr><th>"+(i+1)+"</th><td>"+sent+"</td><td>"+(arrival === null ? "Missing" : arrival)+"</td></tr>";
+      }).join("");
+      const mean = delays.reduce((a,b)=>a+b,0)/delays.length;
+      el("metricsRead").innerHTML = stat(delays.length*8+" kb/s","Payload goodput") + stat((5-delays.length)*20+"%","Packet loss") + stat(mean.toFixed(1)+" ms","Mean delay");
+    }
+    const subscribers = [["East display","lab/east/temp"],["Temperature log","lab/+/temp"],["Humidity log","lab/+/humidity"]];
+    function publishSample() {
+      const topic = el("topic").value;
+      const levels = topic.split("/");
+      let count=0;
+      el("mqttRows").innerHTML = subscribers.map(([name,filter])=>{
+        const matches = filter.split("/").every((v,i)=>v==="+" || v===levels[i]);
+        if(matches) count++;
+        return "<tr><th>"+name+"</th><td><code>"+filter+"</code></td><td>"+(matches?"Delivered":"Skipped")+"</td></tr>";
+      }).join("");
+      el("mqttSummary").textContent = topic + " reached " + count + (count===1?" subscriber.":" subscribers.");
+    }
+    function openLab() {
+      const links = Array.from(document.querySelectorAll(".lab-links a"));
+      const active = links.find(a=>a.hash===location.hash) || links.find(a=>a.hash==="#indoor");
+      for(const link of links) {
+        const selected = link === active;
+        el(link.hash.slice(1)).hidden = !selected;
+        if(selected) link.setAttribute("aria-current","page");
+        else link.removeAttribute("aria-current");
+      }
+      if(active.hash==="#distance-lab") update();
+    }
+    document.querySelectorAll(".inputs input[type=range]").forEach(control=>{
+      syncSlider(control);
+      control.addEventListener("input",()=>{syncSlider(control); if(control.id==="walk") roaming(); else indoor();});
+    });
+    el("constel").addEventListener("change",modulation);
+    el("margin").addEventListener("change",roaming);
+    el("restart").addEventListener("click",()=>{connected="A";el("walk").value=1;syncSlider(el("walk"));roaming();});
+    el("step").addEventListener("click",()=>{slots++;contention();});
+    function resetRound(){slots=0;contention();}
+    el("round").addEventListener("change",resetRound);el("rewind").addEventListener("click",resetRound);
+    el("trace").addEventListener("change",metrics);el("publish").addEventListener("click",publishSample);
+    window.addEventListener("hashchange",openLab);
+    indoor();modulation();roaming();contention();metrics();publishSample();openLab();
+
   </script>
 </body>
 </html>
