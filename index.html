@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wi-Fi signal explorer</title>
+  <style>
+    :root { color-scheme: light; --ink: #202d3a; --muted: #506070; --blue: #1f518e; --line: #cbd5de; }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: #fafbfc; font: 1rem/1.55 "Source Sans 3", "Segoe UI", sans-serif; }
+    header { border-bottom: 1px solid var(--line); background: white; }
+    .wrap { width: min(100% - 2.5rem, 56rem); margin-inline: auto; }
+    .mast { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3.8rem; font-size: .875rem; color: var(--muted); }
+    .subject { font-weight: 650; color: var(--ink); }
+    main { padding-block: clamp(2rem, 6vw, 4rem); }
+    h1 { font: 500 clamp(2.35rem, 6vw, 3.8rem)/1.08 "STIX Two Text", Cambria, Georgia, serif; letter-spacing: -.042em; margin: 0; }
+    .intro { color: var(--muted); margin: .7rem 0 1.8rem; }
+    .experiment { border: 1px solid var(--line); border-radius: 5px; overflow: hidden; background: white; }
+    .scene { padding: 1.15rem clamp(1.1rem, 4vw, 2rem) .9rem; background-color: #eef3f8; }
+    .scene-head, .control-head, .ends { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; }
+    h2 { font-size: 1.06rem; font-weight: 650; margin: 0; }
+    .frequency, output, .units, .ends { font-variant-numeric: tabular-nums; }
+    .frequency { color: var(--blue); font-size: .875rem; font-weight: 650; }
+    canvas { display: block; width: 100%; height: 9.3rem; }
+    .panel { display: grid; grid-template-columns: 1fr 1.3fr; gap: 2rem; align-items: center; padding: 1.5rem clamp(1.1rem, 4vw, 2rem); border-top: 1px solid var(--line); }
+    .reading { border-left: 1px solid var(--line); padding-left: 2rem; }
+    label, .caption { font-weight: 600; }
+    .reading p { margin: 0; }
+    #distance-value { color: var(--blue); font-weight: 650; }
+    input { width: 100%; margin: .55rem 0 0; accent-color: var(--blue); height: 1.65rem; cursor: pointer; }
+    input:focus-visible, a:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+    .ends { color: var(--muted); font-size: .875rem; }
+    .result { color: var(--blue); line-height: 1.2; padding-top: .2rem; }
+    .result output { font-size: clamp(1.6rem, 3.2vw, 2.35rem); letter-spacing: -.045em; font-weight: 600; }
+    .bands { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin-top: .65rem; }
+    .band { display: flex; align-items: center; gap: .5rem; font-weight: 600; font-size: .92rem; }
+    .band::before { content: ""; width: 1.2rem; border-top: 3px solid var(--blue); }
+    .higher .band::before { border-top: 3px dashed #a35021; }
+    .higher .result { color: #97471b; }
+    .plot { background: white; border: 1px solid var(--line); border-radius: 5px; padding: 1.3rem clamp(1.1rem, 4vw, 2rem); margin: 1rem 0; }
+    #graph { height: 13rem; }
+    .plot figcaption { margin-top: .55rem; color: var(--muted); }
+    .axis-title { font-size: .875rem; margin: .75rem 0 0; color: var(--muted); }
+    .key { display: flex; flex-wrap: wrap; gap: 1rem; }
+    .plot-head { display: flex; align-items: baseline; flex-wrap: wrap; justify-content: space-between; gap: .5rem; }
+    .units { font-size: 1rem; }
+    .notes { margin-top: 1.65rem; }
+    ul { padding-left: 1.3rem; margin: .55rem 0 .9rem; }
+    li { padding-left: .15rem; margin-block: .2rem; }
+    li::marker { color: var(--blue); }
+    a { color: var(--blue); text-underline-offset: .18em; }
+    .source { font-size: .875rem; color: var(--muted); }
+    @media (max-width: 37rem) {
+      .panel { grid-template-columns: 1fr; gap: 1rem; }
+      .reading { border-left: 0; border-top: 1px solid var(--line); padding: 1rem 0 0; }
+    }
+  </style>
+</head>
+<body>
+  <header><div class="wrap mast"><span class="subject">Wireless Networking</span><span>Shane Ruggirello</span></div></header>
+  <main class="wrap">
+    <h1>Wi-Fi signal explorer</h1>
+    <p class="intro">Move the laptop to compare the signal it receives on two Wi-Fi bands.</p>
+    <section class="experiment" aria-labelledby="experiment-title">
+      <div class="scene">
+        <div class="scene-head"><h2 id="experiment-title">Router to laptop</h2><span class="frequency">Open space</span></div>
+        <canvas id="diagram" aria-hidden="true"></canvas>
+      </div>
+      <div class="panel">
+        <div>
+          <div class="control-head"><label for="distance">Distance</label><span id="distance-value">10 m</span></div>
+          <input type="range" id="distance" min="1" max="30" step="1" value="10" aria-valuetext="10 meters">
+          <div class="ends" aria-hidden="true"><span>1 m</span><span>30 m</span></div>
+        </div>
+        <div class="reading">
+          <p class="caption">Estimated received power</p>
+          <div class="bands">
+            <div><span class="band">2.4 GHz</span><p class="result"><output id="power24" for="distance" aria-label="2.4 GHz received power in dBm">−40.1</output> <span class="units">dBm</span></p></div>
+            <div class="higher"><span class="band">5 GHz</span><p class="result"><output id="power5" for="distance" aria-label="5 GHz received power in dBm">−46.4</output> <span class="units">dBm</span></p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <figure class="plot">
+      <div class="plot-head"><h2>Signal over distance</h2>
+        <div class="key" aria-hidden="true"><span class="band">2.4 GHz</span><span class="higher"><span class="band">5 GHz</span></span></div>
+      </div>
+      <p class="axis-title">Received power (dBm)</p>
+      <canvas id="graph" role="img" aria-label="Both curves fall as distance increases from 1 to 30 meters. The 2.4 GHz curve stays about 6.4 dB above the 5 GHz curve."></canvas>
+      <figcaption>At the same distance, the model puts 2.4 GHz about 6.4 dB above 5 GHz.</figcaption>
+    </figure>
+    <section class="notes" aria-labelledby="notes-title">
+      <h2 id="notes-title">Model notes</h2>
+      <ul>
+        <li>The router transmits at 20 dBm (100 mW). Both antennas have 0 dBi gain.</li>
+        <li>The estimate assumes open space with a clear path between devices.</li>
+        <li>Try 10 m, then 20 m. Doubling the distance lowers received power by about 6 dB.</li>
+      </ul>
+      <p class="source">Model reference · <a href="https://www.itu.int/rec/R-REC-P.525-5-202411-I/en">ITU-R P.525, free-space attenuation</a></p>
+    </section>
+  </main>
+  <script>
+    const distance = document.querySelector("#distance");
+    const diagram = document.querySelector("#diagram");
+    const graph = document.querySelector("#graph");
+    const bands = [
+      { ghz: 2.4, color: "#1f518e", dash: [], output: document.querySelector("#power24") },
+      { ghz: 5, color: "#97471b", dash: [6, 4], output: document.querySelector("#power5") }
+    ];
+    function receivedPower(meters, ghz) {
+      const wavelength = 299792458 / (ghz * 1e9);
+      return 20 - 20 * Math.log10(4 * Math.PI * meters / wavelength);
+    }
+
+    function drawGraph(meters) {
+      const width = graph.clientWidth;
+      const height = graph.clientHeight;
+      const scale = window.devicePixelRatio || 1;
+      graph.width = Math.round(width * scale);
+      graph.height = Math.round(height * scale);
+      const ctx = graph.getContext("2d");
+      ctx.scale(scale, scale);
+      const left = 35, right = width - 16, top = 12, bottom = height - 46;
+      const x = d => left + (d - 1) / 29 * (right - left);
+      const y = p => top + (-20 - p) / 40 * (bottom - top);
+      ctx.font = "13px Segoe UI, sans-serif";
+      ctx.fillStyle = "#465b70";
+      ctx.textAlign = "right";
+      for (const tick of [-20, -30, -40, -50, -60]) {
+        ctx.fillText(String(tick), left - 7, y(tick) + 4);
+        ctx.strokeStyle = "#d8e0e7";
+        ctx.beginPath(); ctx.moveTo(left, y(tick)); ctx.lineTo(right, y(tick)); ctx.stroke();
+      }
+      ctx.textAlign = "center";
+      for (const tick of [1, 5, 10, 15, 20, 25, 30]) ctx.fillText(String(tick), x(tick), bottom + 18);
+      ctx.fillText("Distance (m)", (left + right) / 2, height - 4);
+      ctx.strokeStyle = "#8495a6";
+      ctx.setLineDash([2, 4]);
+      ctx.beginPath(); ctx.moveTo(x(meters), top); ctx.lineTo(x(meters), bottom); ctx.stroke();
+      for (const band of bands) {
+        ctx.strokeStyle = band.color;
+        ctx.lineWidth = 2.5;
+        ctx.setLineDash(band.dash);
+        ctx.beginPath();
+        for (let step = 0; step <= 290; step++) {
+          const d = 1 + step / 10;
+          const pointY = y(receivedPower(d, band.ghz));
+          if (step === 0) ctx.moveTo(x(d), pointY);
+          else ctx.lineTo(x(d), pointY);
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = "white";
+        ctx.beginPath(); ctx.arc(x(meters), y(receivedPower(meters, band.ghz)), 4, 0, 2 * Math.PI);
+        ctx.fill(); ctx.stroke();
+      }
+    }
+
+    function drawLink(meters) {
+      const width = diagram.clientWidth;
+      const height = diagram.clientHeight;
+      const scale = window.devicePixelRatio || 1;
+      diagram.width = Math.round(width * scale);
+      diagram.height = Math.round(height * scale);
+      const pen = diagram.getContext("2d");
+      pen.scale(scale, scale);
+      const routerX = 30;
+      const laptopX = 105 + (width - 140) * (meters - 1) / 29;
+      const base = height * 0.61;
+      pen.lineWidth = 2;
+      pen.lineCap = "round";
+      pen.lineJoin = "round";
+      function line(points) {
+        pen.beginPath();
+        points.forEach(([x, y], i) => i ? pen.lineTo(x, y) : pen.moveTo(x, y));
+        pen.stroke();
+      }
+      // Track beneath the two devices shows the available travel distance.
+      pen.strokeStyle = "#aebfce";
+      pen.lineWidth = 1;
+      line([[6,base+7],[width-7,base+7]]);
+      pen.strokeStyle = "#6787a6";
+      pen.setLineDash([3, 5]);
+      line([[routerX+26,base-13],[laptopX-24,base-13]]);
+      pen.setLineDash([]);
+      pen.lineWidth = 2;
+      pen.strokeStyle = "#294765";
+      pen.fillStyle = "#fafcfe";
+      line([[routerX-15,base-12],[routerX-18,base-31]]);
+      line([[routerX+15,base-12],[routerX+18,base-31]]);
+      pen.fillRect(routerX-23,base-12,46,12);
+      pen.strokeRect(routerX-23,base-12,46,12);
+      pen.fillStyle = "#1f518e";
+      pen.fillRect(routerX-17,base-7,5,2);
+      pen.fillStyle = "#fafcfe";
+      pen.fillRect(laptopX-19,base-27,38,24);
+      pen.strokeRect(laptopX-19,base-27,38,24);
+      line([[laptopX-20,base-3],[laptopX-25,base+1],[laptopX+25,base+1],[laptopX+20,base-3]]);
+      pen.font = "14px Segoe UI, sans-serif";
+      pen.fillStyle = "#3a5067";
+      pen.textAlign = "center";
+      pen.fillText("Router",routerX,base+29);
+      pen.fillText("Laptop",laptopX,base+29);
+    }
+    function update() {
+      const meters = distance.valueAsNumber;
+      for (const band of bands) {
+        band.output.value = receivedPower(meters, band.ghz).toFixed(1).replace("-", "−");
+      }
+      document.querySelector("#distance-value").textContent = meters + " m";
+      distance.setAttribute("aria-valuetext", meters + (meters === 1 ? " meter" : " meters"));
+      drawLink(meters);
+      drawGraph(meters);
+    }
+    distance.addEventListener("input", update);
+    window.addEventListener("resize", update);
+    update();
+  </script>
+</body>
+</html>
